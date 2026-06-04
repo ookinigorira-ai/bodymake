@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BodyMake">
+<title>BodyMake 週間管理</title>
+<style>
+  :root {
+    --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;
+    --border:rgba(255,255,255,0.08);--text:#e6edf3;--muted:#7d8590;
+    --blue:#388bfd;--green:#3fb950;--orange:#d29922;--purple:#bc8cff;--red:#f85149;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+  body{background:var(--bg);color:var(--text);font-family:'Hiragino Sans','Noto Sans JP',sans-serif;min-height:100vh;padding-bottom:40px;}
+  .header{background:var(--bg2);border-bottom:1px solid var(--border);padding:52px 20px 14px;position:sticky;top:0;z-index:100;}
+  .header-label{font-size:10px;color:var(--blue);letter-spacing:3px;margin-bottom:2px;}
+  .header-title{font-size:20px;font-weight:800;}
+  .header-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+  .tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:88px;z-index:99;}
+  .tab-btn{flex:1;padding:10px 0;font-size:12px;background:none;border:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700;}
+  .content{padding:16px;}
+  .day-picker{display:flex;gap:6px;margin-bottom:16px;}
+  .day-btn{flex:1;padding:10px 0;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;position:relative;font-family:inherit;}
+  .day-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(56,139,253,0.1);}
+  .day-dot{width:5px;height:5px;border-radius:50%;position:absolute;bottom:4px;left:50%;transform:translateX(-50%);}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+  .card-label{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:6px;}
+  .card-content{font-size:15px;font-weight:600;line-height:1.5;}
+  .card-note{font-size:12px;color:var(--purple);margin-top:6px;}
+  .card.meal-morning{border-color:rgba(210,153,34,0.3);background:rgba(210,153,34,0.05);}
+  .card.meal-lunch{border-color:rgba(63,185,80,0.3);background:rgba(63,185,80,0.05);}
+  .card.meal-dinner{border-color:rgba(56,139,253,0.3);background:rgba(56,139,253,0.05);}
+  .card.meal-out{border-color:rgba(188,140,255,0.3);background:rgba(188,140,255,0.05);}
+  .card.target{border-color:rgba(248,81,73,0.2);background:rgba(248,81,73,0.05);color:#ff9999;font-size:13px;}
+  .card.tip-card{border-color:rgba(210,153,34,0.3);background:rgba(210,153,34,0.07);font-size:13px;color:#ffd580;}
+  .workout-header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;margin-bottom:12px;}
+  .workout-badge{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
+  .exercise-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+  .exercise-name{font-size:15px;font-weight:700;margin-bottom:4px;}
+  .exercise-note{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .sets-row{display:flex;gap:6px;flex-wrap:wrap;}
+  .set-btn{padding:6px 12px;border-radius:8px;font-size:12px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-family:inherit;}
+  .set-btn.done{border-color:var(--green);background:rgba(63,185,80,0.15);color:var(--green);font-weight:700;}
+  .rest-day{text-align:center;padding:40px 20px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;}
+  .bonus-workout{background:rgba(56,139,253,0.06);border:1px solid rgba(56,139,253,0.2);border-radius:12px;padding:14px 16px;margin-bottom:8px;}
+  .bonus-title{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px;}
+  .progress-bar-wrap{height:4px;background:var(--bg3);border-radius:2px;margin-top:8px;}
+  .progress-bar{height:4px;background:var(--green);border-radius:2px;}
+  .category-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:14px 0 6px;}
+  .shop-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);margin-bottom:6px;cursor:pointer;font-size:14px;color:var(--text);font-family:inherit;width:100%;text-align:left;}
+  .shop-item.checked{border-color:rgba(63,185,80,0.3);background:rgba(63,185,80,0.06);color:var(--muted);text-decoration:line-through;}
+  .checkbox{width:20px;height:20px;border-radius:6px;flex-shrink:0;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;}
+  .checkbox.checked{border-color:var(--green);background:var(--green);color:#fff;}
+  .reset-btn{width:100%;padding:12px;border-radius:10px;margin-top:8px;border:1px solid rgba(248,81,73,0.3);background:rgba(248,81,73,0.06);color:#ff9999;font-size:13px;cursor:pointer;font-family:inherit;}
+
+  /* カレンダー */
+  .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-nav{background:var(--bg2);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:8px;font-size:16px;cursor:pointer;font-family:inherit;}
+  .cal-title{font-size:16px;font-weight:700;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;}
+  .cal-dow{text-align:center;font-size:10px;color:var(--muted);padding:4px 0;}
+  .cal-cell{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;border:1px solid transparent;background:var(--bg2);font-family:inherit;color:var(--text);cursor:pointer;position:relative;}
+  .cal-cell.empty{background:none;border:none;cursor:default;}
+  .cal-cell.today{border-color:var(--blue);color:var(--blue);font-weight:700;}
+  .cal-cell.done-both{background:rgba(63,185,80,0.15);border-color:rgba(63,185,80,0.4);}
+  .cal-cell.done-meal{background:rgba(210,153,34,0.12);}
+  .cal-cell.done-workout{background:rgba(56,139,253,0.12);}
+  .cal-icons{display:flex;gap:2px;margin-top:2px;}
+  .cal-icon{width:5px;height:5px;border-radius:50%;}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .legend-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);}
+  .legend-dot{width:8px;height:8px;border-radius:3px;}
+
+  /* 記録ポップアップ */
+  .popup-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:flex-end;}
+  .popup{background:var(--bg2);border-radius:20px 20px 0 0;padding:20px 16px 40px;width:100%;}
+  .popup-title{font-size:16px;font-weight:800;margin-bottom:4px;}
+  .popup-date{font-size:12px;color:var(--muted);margin-bottom:16px;}
+  .popup-row{display:flex;gap:8px;margin-bottom:10px;}
+  .popup-btn{flex:1;padding:14px;border-radius:12px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600;border:1.5px solid;}
+  .popup-btn.meal-on{border-color:rgba(210,153,34,0.5);background:rgba(210,153,34,0.15);color:var(--orange);}
+  .popup-btn.meal-off{border-color:var(--border);background:var(--bg3);color:var(--muted);}
+  .popup-btn.workout-on{border-color:rgba(56,139,253,0.5);background:rgba(56,139,253,0.15);color:var(--blue);}
+  .popup-btn.workout-off{border-color:var(--border);background:var(--bg3);color:var(--muted);}
+  .popup-close{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px;}
+
+  /* 統計 */
+  .streak-card{display:flex;gap:8px;margin-bottom:10px;}
+  .streak-box{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+  .streak-num{font-size:26px;font-weight:800;}
+  .streak-label{font-size:10px;color:var(--muted);margin-top:2px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;}
+  .stat-num{font-size:22px;font-weight:800;}
+  .stat-label{font-size:10px;color:var(--muted);margin-top:2px;}
+  .today-record{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+  .rec-btn{flex:1;padding:10px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;}
+  .section-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:14px 0 8px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-label">WEEKLY PLAN</div>
+  <div class="header-title">💪 BodyMake 週間管理</div>
+  <div class="header-sub">173cm / 55kg → 筋肉＋体重アップ目標</div>
+</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('meal')">🍱 食事</button>
+  <button class="tab-btn" onclick="switchTab('workout')">🏋️ 筋トレ</button>
+  <button class="tab-btn" onclick="switchTab('shopping')">🛒 買い物</button>
+  <button class="tab-btn" onclick="switchTab('calendar')">📅 記録</button>
+</div>
+<div class="content" id="app"></div>
+<div id="popup-wrap"></div>
+
+<script>
+var DAYS=['月','火','水','木','金'];
+var meals={
+  月:{morning:'プロテイン1杯（牛乳）',lunch:'おにぎり2個＋ゆで卵2個',dinner:'鶏もも照り焼き丼🍗',out:false},
+  火:{morning:'プロテイン1杯（牛乳）',lunch:'おにぎり2個＋サラダチキン',dinner:'会食・外食🍽️',out:true},
+  水:{morning:'プロテイン1杯（牛乳）',lunch:'おにぎり2個＋ゆで卵2個',dinner:'豚こま生姜焼き＋もやし炒め🥩',out:false},
+  木:{morning:'プロテイン1杯（牛乳）',lunch:'鶏むねカレー（作り置き）🍛',dinner:'鶏むねカレー（多めに作る）🍛',out:false},
+  金:{morning:'プロテイン1杯（牛乳）',lunch:'おにぎり2個＋サラダチキン',dinner:'会食・外食🍽️',out:true},
+};
+var workouts={
+  月:{type:'A',label:'上半身',color:'#388bfd',exercises:[
+    {name:'腕立て伏せ',sets:3,reps:'限界まで',note:'きつければ膝つきでOK'},
+    {name:'斜め腕立て（壁・机）',sets:2,reps:'10〜15回',note:'肩・胸上部に効く'},
+    {name:'ダイヤモンドプッシュアップ',sets:2,reps:'5〜8回',note:'きつければ通常腕立てで代用'},
+  ]},
+  火:null,
+  水:{type:'B',label:'下半身・体幹',color:'#3fb950',exercises:[
+    {name:'スクワット',sets:3,reps:'15〜20回',note:'お尻を後ろに引くイメージで'},
+    {name:'ランジ',sets:2,reps:'左右各10回',note:'バランスに注意'},
+    {name:'プランク',sets:2,reps:'20〜30秒',note:'体をまっすぐに保つ'},
+  ]},
+  木:null,
+  金:{type:'A',label:'上半身',color:'#388bfd',exercises:[
+    {name:'腕立て伏せ',sets:3,reps:'限界まで',note:'きつければ膝つきでOK'},
+    {name:'斜め腕立て（壁・机）',sets:2,reps:'10〜15回',note:'肩・胸上部に効く'},
+    {name:'ダイヤモンドプッシュアップ',sets:2,reps:'5〜8回',note:'きつければ通常腕立てで代用'},
+  ]},
+};
+// 休日ボーナス筋トレメニュー
+var bonusWorkout={type:'🌟',label:'ボーナス',color:'#bc8cff',exercises:[
+  {name:'腕立て伏せ',sets:3,reps:'限界まで',note:'きつければ膝つきでOK'},
+  {name:'スクワット',sets:3,reps:'15〜20回',note:'お尻を後ろに引くイメージで'},
+  {name:'プランク',sets:2,reps:'20〜30秒',note:'体をまっすぐに保つ'},
+]};
+var shopping={
+  '🥩 肉類':['鶏むね肉　600g（カレー用）','鶏もも肉　300g（照り焼き用）','豚こま肉　300g（生姜焼き用）'],
+  '🥚 卵・乳製品':['卵　1パック（10個）','牛乳　1L（プロテイン用）'],
+  '🌾 主食':['米（残量確認、なければ5kg）','おにぎりの具（梅・鮭など）'],
+  '🥦 野菜':['もやし　2袋','玉ねぎ　2個','にんじん　1本','じゃがいも　2個'],
+  '🛒 その他':['カレールー（切れたら）','サラダチキン　2個','プロテイン（なければ購入）'],
+};
+
+var S={tab:'meal',day:'月',sets:{},shop:{},records:{},calYear:new Date().getFullYear(),calMonth:new Date().getMonth()};
+
+function tryLoad(){try{var s=localStorage.getItem('bm4');if(s){var p=JSON.parse(s);S.sets=p.sets||{};S.shop=p.shop||{};S.records=p.records||{};}}catch(e){}}
+function trySave(){try{localStorage.setItem('bm4',JSON.stringify({sets:S.sets,shop:S.shop,records:S.records}));}catch(e){}}
+
+function switchTab(t){S.tab=t;render();}
+function switchDay(d){S.day=d;render();}
+function toggleSet(k){S.sets[k]=!S.sets[k];trySave();render();}
+function toggleShop(k){S.shop[k]=!S.shop[k];trySave();render();}
+function resetShop(){if(confirm('買い物リストをリセットしますか？')){S.shop={};trySave();render();}}
+function pad(n){return String(n).padStart(2,'0');}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function dateKey(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+function calPrev(){S.calMonth--;if(S.calMonth<0){S.calMonth=11;S.calYear--;}render();}
+function calNext(){S.calMonth++;if(S.calMonth>11){S.calMonth=0;S.calYear++;}render();}
+
+// ポップアップで記録
+function openPopup(k){
+  var rec=S.records[k]||{};
+  var parts=k.split('-');
+  var label=parts[0]+'年'+parts[1]+'月'+parts[2]+'日';
+  var wrap=document.getElementById('popup-wrap');
+  wrap.innerHTML='<div class="popup-overlay" onclick="closePopup(event)">'+
+    '<div class="popup" onclick="event.stopPropagation()">'+
+      '<div class="popup-title">📅 記録を編集</div>'+
+      '<div class="popup-date">'+label+'</div>'+
+      '<div class="popup-row">'+
+        '<button class="popup-btn '+(rec.meal?'meal-on':'meal-off')+'" onclick="toggleRec(\''+k+'\',\'meal\')">'+
+          (rec.meal?'✅':'⬜')+' 食事OK'+
+        '</button>'+
+        '<button class="popup-btn '+(rec.workout?'workout-on':'workout-off')+'" onclick="toggleRec(\''+k+'\',\'workout\')">'+
+          (rec.workout?'✅':'⬜')+' 筋トレOK'+
+        '</button>'+
+      '</div>'+
+      '<button class="popup-close" onclick="closePopup2()">✕ 閉じる</button>'+
+    '</div>'+
+  '</div>';
+}
+function closePopup(e){if(e.target===e.currentTarget)closePopup2();}
+function closePopup2(){document.getElementById('popup-wrap').innerHTML='';}
+function toggleRec(k,type){
+  if(!S.records[k])S.records[k]={meal:false,workout:false};
+  S.records[k][type]=!S.records[k][type];
+  trySave();
+  openPopup(k);
+  render();
+}
+
+// 統計計算
+function calcStreak(type){
+  var s=0;var today=new Date();today.setHours(0,0,0,0);
+  for(var i=0;i<365;i++){
+    var d=new Date(today.getTime());d.setDate(d.getDate()-i);
+    var dow=d.getDay();
+    if(type==='workout'&&[1,3,5].indexOf(dow)===-1&&!(S.records[dateKey(d.getFullYear(),d.getMonth(),d.getDate())]||{}).workout){}
+    if(type==='meal'&&(dow===0||dow===6))continue;
+    var k=dateKey(d.getFullYear(),d.getMonth(),d.getDate());
+    if(S.records[k]&&S.records[k][type])s++;else if(type==='meal')break;else if(S.records[k]&&!S.records[k][type])break;
+  }
+  return s;
+}
+function calcTotal(type){
+  var total=0;
+  var keys=Object.keys(S.records);
+  for(var i=0;i<keys.length;i++){if(S.records[keys[i]][type])total++;}
+  return total;
+}
+function calcMonthly(type){
+  var total=0;
+  var now=new Date();
+  var y=now.getFullYear();var m=now.getMonth();
+  var keys=Object.keys(S.records);
+  for(var i=0;i<keys.length;i++){
+    var parts=keys[i].split('-');
+    if(parseInt(parts[0])===y&&parseInt(parts[1])-1===m&&S.records[keys[i]][type])total++;
+  }
+  return total;
+}
+function calcMealStreak(){
+  var s=0;var today=new Date();today.setHours(0,0,0,0);
+  for(var i=0;i<365;i++){
+    var d=new Date(today.getTime());d.setDate(d.getDate()-i);
+    var dow=d.getDay();
+    if(dow===0||dow===6)continue;
+    var k=dateKey(d.getFullYear(),d.getMonth(),d.getDate());
+    if(S.records[k]&&S.records[k].meal)s++;else break;
+  }
+  return s;
+}
+function calcWorkoutStreak(){
+  var s=0;var today=new Date();today.setHours(0,0,0,0);
+  for(var i=0;i<365;i++){
+    var d=new Date(today.getTime());d.setDate(d.getDate()-i);
+    var k=dateKey(d.getFullYear(),d.getMonth(),d.getDate());
+    if(S.records[k]&&S.records[k].workout)s++;else break;
+  }
+  return s;
+}
+
+function render(){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){b.classList.toggle('active',['meal','workout','shopping','calendar'][i]===S.tab);});
+  var app=document.getElementById('app');
+  if(!app)return;
+  if(S.tab==='meal')app.innerHTML=renderMeal();
+  else if(S.tab==='workout')app.innerHTML=renderWorkout();
+  else if(S.tab==='shopping')app.innerHTML=renderShopping();
+  else app.innerHTML=renderCalendar();
+}
+
+function renderDayPicker(){
+  return '<div class="day-picker">'+DAYS.map(function(d){
+    var w=workouts[d];
+    var dot=w?'<div class="day-dot" style="background:'+w.color+'"></div>':'';
+    return '<button class="day-btn'+(d===S.day?' active':'')+'" onclick="switchDay(\''+d+'\')">'+d+dot+'</button>';
+  }).join('')+'</div>';
+}
+
+function renderMeal(){
+  var m=meals[S.day];
+  return renderDayPicker()+
+    '<div class="card meal-morning"><div class="card-label">🌅 朝</div><div class="card-content">'+m.morning+'</div></div>'+
+    '<div class="card meal-lunch"><div class="card-label">☀️ 昼</div><div class="card-content">'+m.lunch+'</div></div>'+
+    '<div class="card '+(m.out?'meal-out':'meal-dinner')+'"><div class="card-label">🌙 夜</div><div class="card-content">'+m.dinner+'</div>'+(m.out?'<div class="card-note">💡 会食では肉・ご飯をしっかり食べてOK！</div>':'')+'</div>'+
+    '<div class="card target">🎯 目標：2,400〜2,600kcal、タンパク質110g以上</div>';
+}
+
+function renderWorkout(){
+  var w=workouts[S.day];
+  var h=renderDayPicker();
+  if(!w){
+    // 休息日
+    h+='<div class="rest-day">'+
+      '<div style="font-size:40px;margin-bottom:8px">😴</div>'+
+      '<h2 style="font-size:18px;margin-bottom:6px">休息日</h2>'+
+      '<p style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:0">筋肉は休んでいる間に育ちます。</p>'+
+    '</div>'+
+    '<div class="bonus-workout">'+
+      '<div class="bonus-title">🌟 やる気があればボーナス筋トレ！</div>';
+    bonusWorkout.exercises.forEach(function(ex,ei){
+      var sets=Array.from({length:ex.sets},function(_,si){
+        var k='bonus-'+S.day+'-'+ei+'-'+si;
+        var done=S.sets[k];
+        return '<button class="set-btn'+(done?' done':'')+'" onclick="toggleSet(\''+k+'\')">'+(done?'✓ ':'')+' セット'+(si+1)+'　'+ex.reps+'</button>';
+      }).join('');
+      h+='<div class="exercise-card" style="background:var(--bg3)"><div class="exercise-name">'+ex.name+'</div><div class="exercise-note">💡 '+ex.note+'</div><div class="sets-row">'+sets+'</div></div>';
+    });
+    h+='</div>';
+  } else {
+    h+='<div class="workout-header" style="background:'+w.color+'18;border:1px solid '+w.color+'33">'+
+      '<div class="workout-badge" style="background:'+w.color+'">'+w.type+'</div>'+
+      '<div><div style="font-size:17px;font-weight:800">'+w.label+'の日</div><div style="font-size:11px;color:var(--muted)">目安：12〜15分</div></div>'+
+    '</div>';
+    w.exercises.forEach(function(ex,ei){
+      var sets=Array.from({length:ex.sets},function(_,si){
+        var k=S.day+'-'+ei+'-'+si;
+        var done=S.sets[k];
+        return '<button class="set-btn'+(done?' done':'')+'" onclick="toggleSet(\''+k+'\')">'+(done?'✓ ':'')+' セット'+(si+1)+'　'+ex.reps+'</button>';
+      }).join('');
+      h+='<div class="exercise-card"><div class="exercise-name">'+ex.name+'</div><div class="exercise-note">💡 '+ex.note+'</div><div class="sets-row">'+sets+'</div></div>';
+    });
+    h+='<div class="card tip-card">🥛 トレーニング後30分以内にプロテインを飲もう！</div>';
+  }
+  return h;
+}
+
+function renderShopping(){
+  var total=0;Object.values(shopping).forEach(function(a){total+=a.length;});
+  var checked=Object.values(S.shop).filter(Boolean).length;
+  var pct=total?Math.round(checked/total*100):0;
+  var h='<div class="card" style="margin-bottom:14px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
+    '<span style="font-size:13px;color:var(--muted)">チェック済み</span>'+
+    '<span style="font-size:18px;font-weight:800;color:var(--green)">'+checked+' / '+total+'</span></div>'+
+    '<div class="progress-bar-wrap"><div class="progress-bar" style="width:'+pct+'%"></div></div></div>';
+  Object.entries(shopping).forEach(function(e){
+    var cat=e[0];var items=e[1];
+    h+='<div class="category-label">'+cat+'</div>';
+    items.forEach(function(item,i){
+      var k=cat+'-'+i;var c=S.shop[k];
+      h+='<button class="shop-item'+(c?' checked':'')+'" onclick="toggleShop(\''+k+'\')">'+
+        '<div class="checkbox'+(c?' checked':'')+'">'+(c?'✓':'')+'</div>'+item+'</button>';
+    });
+  });
+  h+='<button class="reset-btn" onclick="resetShop()">🔄 チェックをリセット</button>';
+  return h;
+}
+
+function renderCalendar(){
+  var y=S.calYear;var m=S.calMonth;
+  var firstDow=new Date(y,m,1).getDay();
+  var dim=new Date(y,m+1,0).getDate();
+  var mNames=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var mStreak=calcMealStreak();
+  var wStreak=calcWorkoutStreak();
+  var mTotal=calcTotal('meal');
+  var wTotal=calcTotal('workout');
+  var mMonth=calcMonthly('meal');
+  var wMonth=calcMonthly('workout');
+  var tk=todayKey();var todayRec=S.records[tk]||{};
+
+  var h=
+  // ストリーク
+  '<div class="section-title">🔥 継続日数（ストリーク）</div>'+
+  '<div class="streak-card">'+
+    '<div class="streak-box"><div class="streak-num" style="color:var(--orange)">'+mStreak+'</div><div class="streak-label">🍱 食事継続</div></div>'+
+    '<div class="streak-box"><div class="streak-num" style="color:var(--blue)">'+wStreak+'</div><div class="streak-label">🏋️ 筋トレ継続</div></div>'+
+  '</div>'+
+  // 月間・累計
+  '<div class="section-title">📊 がんばり実績</div>'+
+  '<div class="stats-grid">'+
+    '<div class="stat-box"><div class="stat-num" style="color:var(--orange)">'+mMonth+'</div><div class="stat-label">🍱 今月の食事記録</div></div>'+
+    '<div class="stat-box"><div class="stat-num" style="color:var(--blue)">'+wMonth+'</div><div class="stat-label">🏋️ 今月の筋トレ</div></div>'+
+    '<div class="stat-box"><div class="stat-num" style="color:var(--orange)">'+mTotal+'</div><div class="stat-label">🍱 累計食事記録</div></div>'+
+    '<div class="stat-box"><div class="stat-num" style="color:var(--blue)">'+wTotal+'</div><div class="stat-label">🏋️ 累計筋トレ</div></div>'+
+  '</div>'+
+  // 今日の記録
+  '<div class="today-record">'+
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">📍 今日の記録</div>'+
+    '<div style="display:flex;gap:8px">'+
+      '<button class="rec-btn" onclick="toggleRec(\''+tk+'\',\'meal\')" style="border:1px solid '+(todayRec.meal?'rgba(210,153,34,0.5)':'var(--border)')+';background:'+(todayRec.meal?'rgba(210,153,34,0.15)':'var(--bg3)')+';color:'+(todayRec.meal?'var(--orange)':'var(--muted)')+';">'+(todayRec.meal?'✅':'⬜')+' 食事OK</button>'+
+      '<button class="rec-btn" onclick="toggleRec(\''+tk+'\',\'workout\')" style="border:1px solid '+(todayRec.workout?'rgba(56,139,253,0.5)':'var(--border)')+';background:'+(todayRec.workout?'rgba(56,139,253,0.15)':'var(--bg3)')+';color:'+(todayRec.workout?'var(--blue)':'var(--muted)')+';">'+(todayRec.workout?'✅':'⬜')+' 筋トレOK</button>'+
+    '</div>'+
+  '</div>'+
+  // カレンダー
+  '<div class="section-title">📅 カレンダー（日付をタップで記録）</div>'+
+  '<div class="cal-header">'+
+    '<button class="cal-nav" onclick="calPrev()">‹</button>'+
+    '<div class="cal-title">'+y+'年 '+mNames[m]+'</div>'+
+    '<button class="cal-nav" onclick="calNext()">›</button>'+
+  '</div>'+
+  '<div class="legend">'+
+    '<div class="legend-item"><div class="legend-dot" style="background:rgba(63,185,80,0.7)"></div>両方完了</div>'+
+    '<div class="legend-item"><div class="legend-dot" style="background:rgba(210,153,34,0.7)"></div>食事のみ</div>'+
+    '<div class="legend-item"><div class="legend-dot" style="background:rgba(56,139,253,0.5)"></div>筋トレのみ</div>'+
+  '</div>'+
+  '<div class="cal-grid">'+
+  ['日','月','火','水','木','金','土'].map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('');
+
+  for(var i=0;i<firstDow;i++)h+='<div class="cal-cell empty"></div>';
+  for(var d=1;d<=dim;d++){
+    var dow=new Date(y,m,d).getDay();
+    var isWkd=dow===0||dow===6;
+    var k=dateKey(y,m,d);
+    var isToday=k===tk;
+    var rec=S.records[k]||{};
+    var cls='cal-cell';
+    if(isToday)cls+=' today';
+    if(rec.meal&&rec.workout)cls+=' done-both';
+    else if(rec.meal)cls+=' done-meal';
+    else if(rec.workout)cls+=' done-workout';
+    var icons=(rec.meal?'<div class="cal-icon" style="background:var(--orange)"></div>':'')+(rec.workout?'<div class="cal-icon" style="background:var(--blue)"></div>':'');
+    h+='<button class="'+cls+'" onclick="openPopup(\''+k+'\')" style="'+(isWkd?'opacity:0.4;':'')+'">'+d+(icons?'<div class="cal-icons">'+icons+'</div>':'')+'</button>';
+  }
+  h+='</div><div style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">日付をタップするとポップアップで記録できます</div>';
+  return h;
+}
+
+tryLoad();render();
+</script>
+</body>
+</html>
